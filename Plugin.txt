@@ -1,0 +1,863 @@
+// Warning: Some assembly references could not be resolved automatically. This might lead to incorrect decompilation of some parts,
+// for ex. property getter/setter access. To get optimal decompilation results, please manually add the missing references to the list of loaded assemblies.
+
+// /storage/personal/garbages/BVE4/Train/LT1996/Plugin.dll
+// Plugin, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+// Global type: <Module>
+// Architecture: AnyCPU (64-bit preferred)
+// Runtime: v2.0.50727
+// Hash algorithm: SHA1
+
+using System;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using OpenBveApi.Runtime;
+
+[assembly: AssemblyConfiguration("debug")]
+[assembly: RuntimeCompatibility(WrapNonExceptionThrows = true)]
+[assembly: ComVisible(false)]
+[assembly: AssemblyCopyright("GNU GPL 3.0")]
+[assembly: AssemblyCompany("Whoops Workshop")]
+[assembly: CLSCompliant(true)]
+[assembly: AssemblyDescription("including ATO and functions included in original OS_ATS")]
+[assembly: AssemblyTitle("London Underground 1996 Tube Stock Train Plugin")]
+[assembly: Debuggable(DebuggableAttribute.DebuggingModes.Default | DebuggableAttribute.DebuggingModes.DisableOptimizations | DebuggableAttribute.DebuggingModes.IgnoreSymbolStoreSequencePoints | DebuggableAttribute.DebuggingModes.EnableEditAndContinue)]
+[assembly: CompilationRelaxations(8)]
+[assembly: AssemblyVersion("0.0.0.0")]
+namespace Plugin
+{
+	internal class Doors
+	{
+		private bool leftOpenOn;
+
+		private bool rightOpenOn;
+
+		private int leftOpenAtsIndex;
+
+		private int rightOpenAtsIndex;
+
+		internal Doors()
+		{
+			leftOpenOn = false;
+			rightOpenOn = false;
+			leftOpenAtsIndex = 54;
+			rightOpenAtsIndex = 55;
+		}
+
+		internal void DoorsDoorChange(DoorStates newState)
+		{
+			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0002: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0005: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0013: Expected I4, but got Unknown
+			switch (newState - 1)
+			{
+			case 0:
+				leftOpenOn = true;
+				rightOpenOn = false;
+				break;
+			case 1:
+				leftOpenOn = false;
+				rightOpenOn = true;
+				break;
+			default:
+				leftOpenOn = false;
+				rightOpenOn = false;
+				break;
+			}
+		}
+
+		internal void DoorPanelUpdate(int[] panel)
+		{
+			panel[leftOpenAtsIndex] = Convert.ToInt32(leftOpenOn);
+			panel[rightOpenAtsIndex] = Convert.ToInt32(rightOpenOn);
+		}
+	}
+	internal class LUATO
+	{
+		internal enum SpeedUnit
+		{
+			KilometersPerHour,
+			MilesPerHour,
+			MetersPerSecond
+		}
+
+		internal enum StillDoingWhat
+		{
+			Neutral = 0,
+			Accelerate = 1,
+			Brake = -1
+		}
+
+		internal enum atoDefinedBeaconNumber
+		{
+			Speed = 101,
+			CallingAtStation,
+			SignalDistance,
+			UseDefaultBrakeIfAvailable
+		}
+
+		private enum MechanicsGet
+		{
+			v,
+			u,
+			a,
+			s
+		}
+
+		internal int atoMaxPower;
+
+		internal int atoMaxBrake;
+
+		internal int atoBrake67;
+
+		internal int atoHasHoldBrake;
+
+		internal bool atoDoorClosed;
+
+		internal bool atoSwitched;
+
+		internal bool atoButtonPressed;
+
+		internal bool atoIsRunning;
+
+		internal Time atoStartTime;
+
+		internal int atoStartDelayInMiliseconds;
+
+		internal bool atoFailedEMGStopping;
+
+		internal int atoDriverReverserPos;
+
+		internal int atoDriverPowerPos;
+
+		internal int atoDriverBrakePos;
+
+		internal int atoDefaultPowerNotch;
+
+		internal int atoDefaultBrakeNotch;
+
+		internal long atoProfilePermittedSpeed;
+
+		internal float atoProfileTargetLocation;
+
+		internal double atoNextSignalLocation;
+
+		internal long atoSignalPermittedSpeed;
+
+		internal bool atoActualCallingAtStation;
+
+		internal long atoActualPermittedSpeed;
+
+		internal double atoActualTargetLocation;
+
+		internal double[] atoDecelerationInM_S_S;
+
+		internal int atoLockBrakeNotch;
+
+		internal bool atoUseLockBrakeNotch;
+
+		internal StillDoingWhat atoStillDoingWhat;
+
+		internal SpeedUnit inputUsingSpeedUnit;
+
+		internal Speed _CurrentSpeed = new Speed(0.0);
+
+		internal LUATO()
+		{
+			//IL_000a: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0014: Expected O, but got Unknown
+			//IL_005e: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0068: Expected O, but got Unknown
+			atoMaxPower = 0;
+			atoMaxBrake = 0;
+			atoBrake67 = 0;
+			atoHasHoldBrake = 0;
+			atoDoorClosed = false;
+			atoSwitched = false;
+			atoButtonPressed = false;
+			atoIsRunning = false;
+			atoStartTime = new Time(0.0);
+			atoStartDelayInMiliseconds = 1000;
+			atoFailedEMGStopping = false;
+			atoDriverReverserPos = 0;
+			atoDriverPowerPos = 0;
+			atoDriverBrakePos = 0;
+			atoDefaultPowerNotch = 3;
+			atoDefaultBrakeNotch = 1;
+			atoProfilePermittedSpeed = 0L;
+			atoProfileTargetLocation = -1f;
+			atoNextSignalLocation = -1.0;
+			atoSignalPermittedSpeed = -1L;
+			atoActualCallingAtStation = false;
+			atoActualPermittedSpeed = 0L;
+			atoActualTargetLocation = -1.0;
+			atoLockBrakeNotch = -1;
+			atoUseLockBrakeNotch = false;
+			atoStillDoingWhat = StillDoingWhat.Neutral;
+			inputUsingSpeedUnit = SpeedUnit.MilesPerHour;
+		}
+
+		internal void ATOLoad(LoadProperties properties)
+		{
+			atoDecelerationInM_S_S = new double[6] { 0.0, 0.3333300054073334, 0.666670024394989, 1.0, 1.3333300352096558, 1.6666699647903442 };
+		}
+
+		internal void ATOInitialise(InitializationModes mode)
+		{
+			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0003: Invalid comparison between Unknown and I4
+			if ((int)mode == -1)
+			{
+				atoDriverReverserPos = 1;
+				atoDriverPowerPos = 0;
+				atoDriverBrakePos = atoBrake67;
+			}
+		}
+
+		internal void ATOSetVehicleSpecs(VehicleSpecs specs)
+		{
+			atoMaxPower = specs.get_PowerNotches();
+			atoMaxBrake = specs.get_BrakeNotches();
+			atoBrake67 = specs.get_B67Notch();
+			atoHasHoldBrake = Convert.ToInt32(specs.get_HasHoldBrake());
+		}
+
+		internal void ATOKeyDown(VirtualKeys key)
+		{
+			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0002: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0015: Expected I4, but got Unknown
+			switch ((int)key)
+			{
+			case 0:
+				if (!atoIsRunning)
+				{
+					atoButtonPressed = true;
+				}
+				break;
+			case 1:
+				if (!atoIsRunning && _CurrentSpeed.get_KilometersPerHour() == 0.0 && atoDriverReverserPos == 1 && atoDriverPowerPos == 0 && atoDriverBrakePos == checked(atoMaxBrake + 1))
+				{
+					atoSwitched = true;
+				}
+				break;
+			case 2:
+				if (!atoIsRunning && _CurrentSpeed.get_KilometersPerHour() == 0.0 && atoDriverReverserPos == 1 && atoDriverPowerPos == 0 && atoDriverBrakePos == checked(atoMaxBrake + 1))
+				{
+					atoSwitched = false;
+				}
+				break;
+			}
+		}
+
+		internal void ATOKeyUP(VirtualKeys key)
+		{
+			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0002: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0003: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0005: Invalid comparison between Unknown and I4
+			if ((int)key == 0)
+			{
+				atoButtonPressed = false;
+			}
+		}
+
+		internal void ATODoor(DoorStates nState)
+		{
+			//IL_0001: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0003: Invalid comparison between Unknown and I4
+			if ((int)nState == 0)
+			{
+				atoDoorClosed = true;
+			}
+			else
+			{
+				atoDoorClosed = false;
+			}
+			if (atoActualCallingAtStation)
+			{
+				atoActualCallingAtStation = false;
+			}
+		}
+
+		internal void ATOSetReverser(int pos)
+		{
+			atoDriverReverserPos = pos;
+		}
+
+		internal void ATOSetPower(int pos)
+		{
+			atoDriverPowerPos = pos;
+		}
+
+		internal void ATOSetBrake(int pos)
+		{
+			atoDriverBrakePos = pos;
+		}
+
+		internal void ATOBeaconProcessing(BeaconData beacon)
+		{
+			checked
+			{
+				switch (beacon.get_Type())
+				{
+				case 101:
+					if (beacon.get_Optional() < 1000 && beacon.get_Optional() >= 0)
+					{
+						atoProfilePermittedSpeed = Convert.ToInt64(Convert.ToString(beacon.get_Optional()).Substring(0));
+						atoProfileTargetLocation = -1f;
+					}
+					else if (beacon.get_Optional() < 100000000)
+					{
+						string text = Convert.ToString(beacon.get_Optional());
+						atoProfilePermittedSpeed = Convert.ToInt64(text.Substring(0, text.Length - 6));
+						atoProfileTargetLocation = Convert.ToSingle(text.Substring(text.Length - 6));
+					}
+					ATOWriteActualSpeed();
+					ATOSetAccelBrakeCommand();
+					ATOWriteActualLocation();
+					break;
+				case 102:
+					atoActualCallingAtStation = true;
+					atoActualPermittedSpeed = 0L;
+					atoActualTargetLocation = beacon.get_Optional();
+					atoStillDoingWhat = StillDoingWhat.Brake;
+					break;
+				case 104:
+					if (beacon.get_Optional() == 1 || beacon.get_Optional() == 0)
+					{
+						atoUseLockBrakeNotch = Convert.ToBoolean(beacon.get_Optional());
+						atoLockBrakeNotch = -1;
+					}
+					else if (beacon.get_Optional() >= 100 && beacon.get_Optional() < 1000)
+					{
+						atoUseLockBrakeNotch = Convert.ToBoolean(Convert.ToInt32(Convert.ToString(beacon.get_Optional()).Substring(0, 1)));
+						atoLockBrakeNotch = Convert.ToInt32(Convert.ToString(beacon.get_Optional()).Substring(1));
+					}
+					break;
+				case 103:
+					break;
+				}
+			}
+		}
+
+		internal void ATORunning(ElapseData data)
+		{
+			data.set_DebugMessage(atoSwitched + "" + atoIsRunning + "[" + atoActualPermittedSpeed + "|" + atoProfilePermittedSpeed + "|" + atoSignalPermittedSpeed + "], [" + atoActualTargetLocation + "|" + atoProfileTargetLocation + "|" + atoNextSignalLocation + "], [" + atoFailedEMGStopping + "], @: ");
+			_CurrentSpeed = data.get_Vehicle().get_Speed();
+			atoDriverReverserPos = data.get_Handles().get_Reverser();
+			atoDriverPowerPos = data.get_Handles().get_PowerNotch();
+			atoDriverBrakePos = data.get_Handles().get_BrakeNotch();
+			if (!atoSwitched)
+			{
+				return;
+			}
+			checked
+			{
+				if (atoButtonPressed)
+				{
+					if (data.get_Vehicle().get_Speed().get_KilometersPerHour() == 0.0 && atoDriverReverserPos == 1 && atoDriverPowerPos == 0 && atoDriverBrakePos == atoMaxBrake + 1 && atoDoorClosed)
+					{
+						if (!atoActualCallingAtStation)
+						{
+							ATOWriteActualSpeed();
+							ATOSetAccelBrakeCommand();
+							ATOWriteActualLocation();
+						}
+						atoStartTime = data.get_TotalTime();
+						data.set_DebugMessage(data.get_DebugMessage() + "atoIsRunning - >");
+						atoIsRunning = true;
+					}
+					else
+					{
+						data.set_DebugMessage(data.get_DebugMessage() + "!atoIsRunning XXX");
+						atoIsRunning = false;
+						atoButtonPressed = false;
+					}
+				}
+				if (atoFailedEMGStopping && data.get_Vehicle().get_Speed().get_KilometersPerHour() == 0.0)
+				{
+					data.set_DebugMessage(data.get_DebugMessage() + "HOLD");
+					atoIsRunning = false;
+				}
+				if (atoActualCallingAtStation && data.get_Vehicle().get_Speed().get_KilometersPerHour() == 0.0)
+				{
+					atoIsRunning = false;
+				}
+				if (atoIsRunning)
+				{
+					data.set_DebugMessage(data.get_DebugMessage() + "atoIsRunning -> ");
+					atoButtonPressed = false;
+					if (atoDriverReverserPos != 1 && atoDriverPowerPos != 0 && atoDriverBrakePos != atoMaxBrake + 1)
+					{
+						data.set_DebugMessage(data.get_DebugMessage() + "HandleNotCorrect -> ");
+						atoFailedEMGStopping = true;
+					}
+					if (!atoFailedEMGStopping)
+					{
+						data.set_DebugMessage(data.get_DebugMessage() + "!atoFailedEMGStopping -> ");
+						data.get_Handles().set_Reverser(1);
+						if (inputUsingSpeedUnit == SpeedUnit.KilometersPerHour)
+						{
+							throw new NotImplementedException();
+						}
+						if (inputUsingSpeedUnit == SpeedUnit.MilesPerHour)
+						{
+							if (data.get_Vehicle().get_Speed().get_MilesPerHour() < (double)(atoActualPermittedSpeed - 2) || (atoStillDoingWhat == StillDoingWhat.Accelerate && data.get_Vehicle().get_Speed().get_MilesPerHour() < (double)(atoActualPermittedSpeed - 1)))
+							{
+								data.set_DebugMessage(data.get_DebugMessage() + "Accel");
+								if (data.get_Vehicle().get_Speed().get_MilesPerHour() == 0.0 && data.get_TotalTime().get_Milliseconds() < atoStartTime.get_Milliseconds() + (double)atoStartDelayInMiliseconds)
+								{
+									object debugMessage = data.get_DebugMessage();
+									data.set_DebugMessage(string.Concat(debugMessage, "(But delayed for ", atoStartDelayInMiliseconds, " mSecs)"));
+									data.get_Handles().set_PowerNotch(0);
+									data.get_Handles().set_BrakeNotch(0);
+								}
+								else
+								{
+									data.get_Handles().set_PowerNotch(atoDefaultPowerNotch);
+									data.get_Handles().set_BrakeNotch(0);
+								}
+							}
+							else if (data.get_Vehicle().get_Speed().get_MilesPerHour() > (double)(atoActualPermittedSpeed + 1) || (atoStillDoingWhat == StillDoingWhat.Brake && data.get_Vehicle().get_Speed().get_MilesPerHour() > (double)atoActualPermittedSpeed))
+							{
+								data.set_DebugMessage(data.get_DebugMessage() + "Brake -> ");
+								if (atoActualTargetLocation > -1.0)
+								{
+									if (data.get_Vehicle().get_Speed().get_MilesPerHour() > 2.0)
+									{
+										int num = 0;
+										double num2 = Mechanics(MechanicsGet.a, SpeedConversion(SpeedUnit.MilesPerHour, SpeedUnit.MetersPerSecond, atoActualPermittedSpeed), data.get_Vehicle().get_Speed().get_MetersPerSecond(), 0.0, atoActualTargetLocation - data.get_Vehicle().get_Location());
+										for (int num3 = atoMaxBrake; num3 > -1; num3--)
+										{
+											if (num2 >= atoDecelerationInM_S_S[num3])
+											{
+												num = num3;
+												break;
+											}
+										}
+										object debugMessage = data.get_DebugMessage();
+										data.set_DebugMessage(string.Concat(debugMessage, "suggest(", num, ", ", num2, ") "));
+										if (atoUseLockBrakeNotch)
+										{
+											data.set_DebugMessage(data.get_DebugMessage() + "but locked as (");
+											data.get_Handles().set_PowerNotch(0);
+											if (atoLockBrakeNotch == -1)
+											{
+												data.set_DebugMessage(data.get_DebugMessage() + "default)");
+												data.get_Handles().set_BrakeNotch(atoDefaultBrakeNotch);
+											}
+											else
+											{
+												data.set_DebugMessage(data.get_DebugMessage() + atoLockBrakeNotch + ")");
+												data.get_Handles().set_BrakeNotch(atoLockBrakeNotch);
+											}
+										}
+										else
+										{
+											data.get_Handles().set_PowerNotch(0);
+											data.get_Handles().set_BrakeNotch(num);
+										}
+									}
+									else
+									{
+										double num4 = Mechanics(MechanicsGet.s, 0.0, data.get_Vehicle().get_Speed().get_MetersPerSecond(), atoDecelerationInM_S_S[atoDefaultBrakeNotch], 0.0);
+										if (data.get_Vehicle().get_Location() + num4 >= atoActualTargetLocation - 0.15)
+										{
+											data.set_DebugMessage(data.get_DebugMessage() + "Lwr2(B1)");
+											data.get_Handles().set_PowerNotch(0);
+											data.get_Handles().set_BrakeNotch(atoDefaultBrakeNotch);
+										}
+										else
+										{
+											data.set_DebugMessage(data.get_DebugMessage() + "Lwr2(B0)");
+											data.get_Handles().set_PowerNotch(0);
+											data.get_Handles().set_BrakeNotch(0);
+										}
+									}
+								}
+								else
+								{
+									data.set_DebugMessage(data.get_DebugMessage() + "default");
+									data.get_Handles().set_PowerNotch(0);
+									data.get_Handles().set_BrakeNotch(atoDefaultBrakeNotch);
+								}
+							}
+							else
+							{
+								data.set_DebugMessage(data.get_DebugMessage() + "Neutl");
+								atoStillDoingWhat = StillDoingWhat.Neutral;
+								data.get_Handles().set_PowerNotch(0);
+								data.get_Handles().set_BrakeNotch(0);
+							}
+						}
+						else if (inputUsingSpeedUnit == SpeedUnit.MetersPerSecond)
+						{
+							throw new NotImplementedException();
+						}
+					}
+					else
+					{
+						data.get_Handles().set_Reverser(1);
+						data.get_Handles().set_PowerNotch(0);
+						data.get_Handles().set_BrakeNotch(atoMaxBrake + 1);
+					}
+				}
+				else
+				{
+					data.get_Handles().set_Reverser(1);
+					data.get_Handles().set_PowerNotch(0);
+					data.get_Handles().set_BrakeNotch(atoMaxBrake);
+				}
+			}
+		}
+
+		internal void ATOSetAccelBrakeCommand()
+		{
+			checked
+			{
+				if (inputUsingSpeedUnit == SpeedUnit.KilometersPerHour)
+				{
+					if (_CurrentSpeed.get_KilometersPerHour() < (double)(atoActualPermittedSpeed - 1))
+					{
+						atoStillDoingWhat = StillDoingWhat.Accelerate;
+					}
+					else if (_CurrentSpeed.get_KilometersPerHour() > (double)atoActualPermittedSpeed)
+					{
+						atoStillDoingWhat = StillDoingWhat.Brake;
+					}
+					else
+					{
+						atoStillDoingWhat = StillDoingWhat.Neutral;
+					}
+				}
+				else if (inputUsingSpeedUnit == SpeedUnit.MilesPerHour)
+				{
+					if (_CurrentSpeed.get_MilesPerHour() < (double)(atoActualPermittedSpeed - 1))
+					{
+						atoStillDoingWhat = StillDoingWhat.Accelerate;
+					}
+					else if (_CurrentSpeed.get_MilesPerHour() > (double)atoActualPermittedSpeed)
+					{
+						atoStillDoingWhat = StillDoingWhat.Brake;
+					}
+					else
+					{
+						atoStillDoingWhat = StillDoingWhat.Neutral;
+					}
+				}
+				else if (inputUsingSpeedUnit == SpeedUnit.MetersPerSecond)
+				{
+					if (_CurrentSpeed.get_MetersPerSecond() < (double)(atoActualPermittedSpeed - 1))
+					{
+						atoStillDoingWhat = StillDoingWhat.Accelerate;
+					}
+					else if (_CurrentSpeed.get_MetersPerSecond() > (double)atoActualPermittedSpeed)
+					{
+						atoStillDoingWhat = StillDoingWhat.Brake;
+					}
+					else
+					{
+						atoStillDoingWhat = StillDoingWhat.Neutral;
+					}
+				}
+			}
+		}
+
+		internal void ATOWriteActualSpeed()
+		{
+			if (!atoActualCallingAtStation)
+			{
+				if (atoSignalPermittedSpeed != -1 && atoSignalPermittedSpeed < atoProfilePermittedSpeed)
+				{
+					atoActualPermittedSpeed = atoSignalPermittedSpeed;
+				}
+				else
+				{
+					atoActualPermittedSpeed = atoProfilePermittedSpeed;
+				}
+			}
+		}
+
+		internal void ATOWriteActualLocation()
+		{
+			if (atoProfileTargetLocation != -1f)
+			{
+				if (atoNextSignalLocation != -1.0 && atoNextSignalLocation < (double)atoProfileTargetLocation)
+				{
+					atoActualTargetLocation = atoNextSignalLocation;
+				}
+				else
+				{
+					atoActualTargetLocation = atoProfileTargetLocation;
+				}
+			}
+		}
+
+		internal double SpeedConversion(SpeedUnit FromUnit, SpeedUnit ToUnit, double original)
+		{
+			double num = 0.0;
+			return FromUnit switch
+			{
+				SpeedUnit.KilometersPerHour => ToUnit switch
+				{
+					SpeedUnit.KilometersPerHour => original, 
+					SpeedUnit.MilesPerHour => original / 1.609344, 
+					SpeedUnit.MetersPerSecond => original / 3.6, 
+					_ => throw new Exception("Invalid value for ToUnit"), 
+				}, 
+				SpeedUnit.MilesPerHour => ToUnit switch
+				{
+					SpeedUnit.KilometersPerHour => original * 1.609344, 
+					SpeedUnit.MilesPerHour => original, 
+					SpeedUnit.MetersPerSecond => original * 0.44704, 
+					_ => throw new Exception("Invalid value for ToUnit"), 
+				}, 
+				SpeedUnit.MetersPerSecond => ToUnit switch
+				{
+					SpeedUnit.KilometersPerHour => original * 3.6, 
+					SpeedUnit.MilesPerHour => original / 0.44704, 
+					SpeedUnit.MetersPerSecond => original, 
+					_ => throw new Exception("Invalid value for ToUnit"), 
+				}, 
+				_ => throw new Exception("Invalid value for FromUnit"), 
+			};
+		}
+
+		private double Mechanics(MechanicsGet Get, double v, double u, double a, double s)
+		{
+			switch (Get)
+			{
+			case MechanicsGet.v:
+				v = Math.Sqrt(2.0 * s * a + u * u);
+				return Math.Abs(v);
+			case MechanicsGet.u:
+				u = Math.Sqrt(-2.0 * s * a + v * v);
+				return Math.Abs(u);
+			case MechanicsGet.s:
+				s = (v * v - u * u) / (2.0 * a);
+				return Math.Abs(s);
+			case MechanicsGet.a:
+				a = (v * v - u * u) / (2.0 * s);
+				return Math.Abs(a);
+			default:
+				throw new Exception("Values rather than constants defined in enumerator \"LUATO.MechanicsGet\" are not accepted.");
+			}
+		}
+	}
+	public class Plugin : IRuntime
+	{
+		private int[] Panel;
+
+		internal LUATO luato = new LUATO();
+
+		internal PowerControl powercontrol = new PowerControl();
+
+		internal Doors doors = new Doors();
+
+		public bool Load(LoadProperties properties)
+		{
+			properties.set_AISupport((AISupport)0);
+			Panel = new int[255];
+			properties.set_Panel(Panel);
+			SoundManager.Initialise(properties.get_PlaySound(), 256);
+			luato.ATOLoad(properties);
+			return true;
+		}
+
+		public void Unload()
+		{
+		}
+
+		public void SetVehicleSpecs(VehicleSpecs specs)
+		{
+			luato.ATOSetVehicleSpecs(specs);
+		}
+
+		public void Initialize(InitializationModes mode)
+		{
+			//IL_0007: Unknown result type (might be due to invalid IL or missing references)
+			luato.ATOInitialise(mode);
+		}
+
+		public void Elapse(ElapseData data)
+		{
+			for (int i = 0; i < Panel.Length; i = checked(i + 1))
+			{
+				Panel[i] = 0;
+			}
+			luato.ATORunning(data);
+			powercontrol.PowerControlElapse(data);
+			doors.DoorPanelUpdate(Panel);
+		}
+
+		public void SetReverser(int reverser)
+		{
+			luato.ATOSetReverser(reverser);
+		}
+
+		public void SetPower(int powerNotch)
+		{
+			luato.ATOSetPower(powerNotch);
+		}
+
+		public void SetBrake(int brakeNotch)
+		{
+			luato.ATOSetBrake(brakeNotch);
+		}
+
+		public void KeyDown(VirtualKeys key)
+		{
+			//IL_0007: Unknown result type (might be due to invalid IL or missing references)
+			luato.ATOKeyDown(key);
+		}
+
+		public void KeyUp(VirtualKeys key)
+		{
+			//IL_0007: Unknown result type (might be due to invalid IL or missing references)
+			luato.ATOKeyUP(key);
+		}
+
+		public void HornBlow(HornTypes type)
+		{
+		}
+
+		public void DoorChange(DoorStates oldState, DoorStates newState)
+		{
+			//IL_0007: Unknown result type (might be due to invalid IL or missing references)
+			//IL_0014: Unknown result type (might be due to invalid IL or missing references)
+			luato.ATODoor(newState);
+			doors.DoorsDoorChange(newState);
+		}
+
+		public void SetSignal(SignalData[] signal)
+		{
+		}
+
+		public void SetBeacon(BeaconData beacon)
+		{
+			luato.ATOBeaconProcessing(beacon);
+			powercontrol.PowerControlBeacon(beacon);
+		}
+
+		public void PerformAI(AIData data)
+		{
+		}
+	}
+	internal class PowerControl
+	{
+		private double _position;
+
+		private float[] powerPickupPoints;
+
+		private double gapStartPoint;
+
+		private int gapLength;
+
+		internal PowerControl()
+		{
+			_position = 0.0;
+			powerPickupPoints = new float[4] { 10f, 11f, 12f, 14f };
+			gapStartPoint = 0.0;
+			gapLength = 0;
+		}
+
+		internal void PowerControlBeacon(BeaconData beacon)
+		{
+			if (beacon.get_Type() == 20)
+			{
+				gapStartPoint = _position;
+				gapLength = beacon.get_Optional();
+			}
+		}
+
+		internal void PowerControlElapse(ElapseData data)
+		{
+			_position = data.get_Vehicle().get_Location();
+			if (data.get_Vehicle().get_Location() >= gapStartPoint + (double)powerPickupPoints[0] && data.get_Vehicle().get_Location() <= gapStartPoint + (double)gapLength + (double)powerPickupPoints[checked(powerPickupPoints.Length - 1)])
+			{
+				data.get_Handles().set_Reverser(0);
+				data.get_Handles().set_PowerNotch(0);
+			}
+		}
+	}
+	internal static class SoundManager
+	{
+		private static SoundHandle[] SoundHandles;
+
+		private static bool[] IsLooped;
+
+		private static double[] LastVolume;
+
+		private static double[] LastPitch;
+
+		private static PlaySoundDelegate PlaySound;
+
+		internal static void Initialise(PlaySoundDelegate playSound, int numIndices)
+		{
+			SoundHandles = (SoundHandle[])(object)new SoundHandle[numIndices];
+			IsLooped = new bool[numIndices];
+			LastVolume = new double[numIndices];
+			LastPitch = new double[numIndices];
+			PlaySound = playSound;
+		}
+
+		internal static void Play(int soundIndex, double volume, double pitch, bool loop)
+		{
+			volume = ((volume < 0.0) ? 0.0 : volume);
+			pitch = ((pitch < 0.0) ? 0.0 : pitch);
+			if (SoundHandles[soundIndex] != null)
+			{
+				if (IsLooped[soundIndex] && SoundHandles[soundIndex].get_Playing())
+				{
+					SoundHandles[soundIndex].set_Volume(volume);
+					SoundHandles[soundIndex].set_Pitch(pitch);
+				}
+				else if (volume == LastVolume[soundIndex] && pitch == LastPitch[soundIndex])
+				{
+					SoundHandles[soundIndex].Stop();
+					SoundHandles[soundIndex] = PlaySound.Invoke(soundIndex, volume, pitch, loop);
+				}
+				else if (SoundHandles[soundIndex].get_Playing())
+				{
+					SoundHandles[soundIndex].set_Pitch(pitch);
+					SoundHandles[soundIndex].set_Volume(volume);
+				}
+				else
+				{
+					SoundHandles[soundIndex] = PlaySound.Invoke(soundIndex, volume, pitch, loop);
+				}
+			}
+			else
+			{
+				SoundHandles[soundIndex] = PlaySound.Invoke(soundIndex, volume, pitch, loop);
+			}
+			IsLooped[soundIndex] = loop;
+			LastVolume[soundIndex] = volume;
+			LastPitch[soundIndex] = pitch;
+		}
+
+		internal static void Stop(int soundIndex)
+		{
+			if (SoundHandles[soundIndex] != null)
+			{
+				SoundHandles[soundIndex].Stop();
+				IsLooped[soundIndex] = false;
+			}
+		}
+
+		internal static bool IsPlaying(int soundIndex)
+		{
+			if (SoundHandles[soundIndex] != null && SoundHandles[soundIndex].get_Playing())
+			{
+				return true;
+			}
+			return false;
+		}
+	}
+}
